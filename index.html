@@ -2,62 +2,102 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Movie Player</title>
-  <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
-
-    body {
-      background: #0b0b0b;
-      color: white;
-      font-family: Arial, sans-serif;
-      min-height: 100vh;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-    }
-
-    .container {
-      width: 100%;
-      max-width: 1000px;
-      padding: 20px;
-    }
-
-    h1 {
-      text-align: center;
-      margin-bottom: 20px;
-    }
-
-    video {
-      width: 100%;
-      border-radius: 12px;
-      background: black;
-    }
-
-    p {
-      text-align: center;
-      color: #aaa;
-      margin-top: 12px;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Movie Library</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b0b0b;color:#fff;font-family:Arial,sans-serif}
+header{padding:24px;text-align:center;background:#111;border-bottom:1px solid #222}
+header h1{color:#e50914;margin:0}
+main{max-width:1100px;margin:auto;padding:20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
+.card{background:#1a1a1a;border:1px solid #292929;padding:18px;border-radius:12px;cursor:pointer;transition:.2s}
+.card:hover{border-color:#e50914;transform:translateY(-3px)}
+.card h3{word-break:break-word}
+.card button{background:#e50914;color:white;border:0;padding:10px 15px;border-radius:7px;cursor:pointer}
+.player{display:none;margin-bottom:30px}
+video{width:100%;max-height:70vh;background:#000;border-radius:12px}
+#status{color:#aaa;margin:20px 0}
+</style>
 </head>
 <body>
 
-  <div class="container">
-    <h1>My Movie</h1>
+<header>
+<h1>🎬 Movie Library</h1>
+<p>My personal collection</p>
+</header>
 
-    <video controls playsinline preload="metadata">
-      <source src="lv_0_20261103162338.mp4" type="video/mp4">
-      Your browser does not support video playback.
-    </video>
+<main>
+<section class="player" id="player">
+<h2 id="playingTitle"></h2>
+<video id="video" controls playsinline></video>
+</section>
 
-    <p>Enjoy watching.</p>
-  </div>
+<h2>All Movies</h2>
+<div id="status">Loading movies...</div>
+<div class="grid" id="movies"></div>
+</main>
 
+<script>
+const API = "https://api.github.com/repos/akshaynam3e/Moive/contents/";
+const EXTENSIONS = /\.(mp4|webm|ogg|mov|m4v)$/i;
+
+const grid = document.getElementById("movies");
+const status = document.getElementById("status");
+const video = document.getElementById("video");
+const player = document.getElementById("player");
+
+async function loadMovies(){
+  try{
+    const response = await fetch(API);
+
+    if(!response.ok)
+      throw new Error("GitHub API error: " + response.status);
+
+    const files = await response.json();
+
+    const movies = files.filter(file =>
+      file.type === "file" && EXTENSIONS.test(file.name)
+    );
+
+    status.textContent = movies.length
+      ? movies.length + " videos found"
+      : "No videos found.";
+
+    movies.forEach(movie=>{
+      const card = document.createElement("div");
+      card.className = "card";
+
+      const title = document.createElement("h3");
+      title.textContent = movie.name.replace(/\.[^.]+$/, "");
+
+      const button = document.createElement("button");
+      button.textContent = "▶ Play";
+
+      card.append(title, button);
+
+      card.onclick = ()=>{
+        video.src = movie.download_url;
+        document.getElementById("playingTitle").textContent =
+          movie.name.replace(/\.[^.]+$/, "");
+
+        player.style.display = "block";
+        video.load();
+
+        video.play().catch(()=>{});
+        player.scrollIntoView({behavior:"smooth"});
+      };
+
+      grid.appendChild(card);
+    });
+
+  }catch(error){
+    status.textContent = "Failed to load movies: " + error.message;
+  }
+}
+
+loadMovies();
+</script>
 </body>
 </html>
