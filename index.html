@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#11120f" />
+    <meta name="description" content="Your GitHub media library." />
+    <title>Side A — Media Library</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <script type="module" src="./app.js"></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="Library navigation">
+        <a class="brand" href="#top" aria-label="Side A"><span class="brand-mark"><i></i><i></i></span><b>side<span>a</span></b></a>
+        <div class="side-label">LIBRARY</div>
+        <nav class="side-nav">
+          <button class="nav-link active" data-view="library"><span>⌂</span>All music</button>
+          <button class="nav-link" data-view="liked"><span>♥</span>Liked <small id="liked-count">0</small></button>
+          <button class="nav-link" data-view="recent"><span>◷</span>Recently played</button>
+          <button class="nav-link" data-view="queue"><span>≡</span>Queue <small id="queue-count">0</small></button>
+        </nav>
+        <div class="side-label formats-label">FORMATS</div>
+        <nav class="side-nav format-nav">
+          <button class="nav-link" data-kind="video"><span>▣</span>Video <small id="count-video">0</small></button>
+          <button class="nav-link" data-kind="game"><span>⌘</span>Games <small id="count-game">0</small></button>
+        </nav>
+        <div class="sidebar-spacer"></div>
+        <button class="source-button" id="open-settings"><span class="github-mark">⌘</span><span class="source-copy"><strong id="source-name">akshaynam3e/Moive</strong><small id="source-branch">Loading…</small></span><span class="source-edit">⚙</span></button>
+      </aside>
+
+      <main class="main" id="top">
+        <header class="topbar">
+          <div class="mobile-brand"><span class="brand-mark"><i></i><i></i></span><b>side<span>a</span></b></div>
+          <label class="search-box"><span class="search-glyph"></span><input id="search" type="search" placeholder="Search tracks" aria-label="Search tracks" /><kbd>/</kbd></label>
+          <div class="top-actions"><button class="icon-button" id="open-settings-mobile" aria-label="Repository settings" title="Repository settings">⚙</button><button class="scan-button" id="scan-button" title="Rescan GitHub">↻</button></div>
+        </header>
+        <div class="content">
+          <div class="page-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span><span id="repo-label">YOUR LIBRARY</span></div><h1 id="page-title">All music</h1></div><div class="heading-actions"><button class="small-button" id="shuffle-button" title="Shuffle all audio">⤨ <span>Shuffle</span></button><button class="small-button" id="queue-clear" hidden>Clear queue</button></div></div>
+          <section class="video-stage" id="video-stage" hidden><video id="video-player" controls playsinline preload="metadata"></video><button id="video-close" class="stage-close" aria-label="Close video">×</button><div id="video-title"></div></section>
+          <div class="quick-filters" id="quick-filters"><button class="filter-chip selected" data-kind="all">All</button><button class="filter-chip" data-kind="audio">Audio</button><button class="filter-chip" data-kind="video">Video</button></div>
+          <div class="status-banner" id="status-banner" role="status" aria-live="polite"><span class="loading-ring"></span><span>Loading…</span></div>
+          <div class="media-grid" id="media-grid" aria-live="polite"></div>
+          <div class="empty-state" id="empty-state" hidden><div class="empty-visual">♫</div><h3 id="empty-title">No tracks here yet</h3><p id="empty-description">Scan again</p><button class="outline-button" id="empty-scan">Scan repo ↻</button></div>
+          <footer class="content-footer"><span id="last-scan"></span><span>♥ YOUR PICKS SAVE ON THIS DEVICE</span></footer>
+        </div>
+      </main>
+    </div>
+
+    <div class="player-dock" id="player-dock" hidden>
+      <div class="dock-art" id="dock-art">♫</div>
+      <div class="dock-title"><strong id="dock-title">Nothing playing</strong><small id="dock-path"></small></div>
+      <div class="transport-controls">
+        <button class="transport" id="previous-button" aria-label="Previous song" title="Previous">|◀</button>
+        <button class="transport main-play" id="dock-play" aria-label="Play" title="Play">▶</button>
+        <button class="transport" id="next-button" aria-label="Next song" title="Next">▶|</button>
+      </div>
+      <button class="dock-like" id="dock-like" aria-label="Like track" title="Like">♡</button>
+      <button class="dock-queue" id="dock-queue" aria-label="Open queue" title="Queue">≡ <span id="dock-queue-count">0</span></button>
+      <audio id="audio-player" controls preload="metadata"></audio>
+      <button class="dock-close" id="dock-close" aria-label="Close player" title="Close player">×</button>
+    </div>
+
+    <dialog class="settings-dialog" id="settings-dialog"><form id="settings-form" method="dialog">
+      <div class="dialog-top"><div><div class="eyebrow"><span class="eyebrow-line"></span> SOURCE</div><h2>GitHub repo</h2></div><button class="dialog-close" id="close-settings" type="button" aria-label="Close">×</button></div>
+      <label class="field-label">OWNER<input id="repo-owner" autocomplete="off" required /></label>
+      <label class="field-label">REPOSITORY<input id="repo-name" autocomplete="off" required /></label>
+      <label class="field-label">BRANCH <span class="optional">OPTIONAL</span><input id="repo-branch" autocomplete="off" placeholder="Default branch" /></label>
+      <p class="dialog-note">Public repos only · MP3, WAV, MP4, WEBM, HTML games</p>
+      <div class="dialog-actions"><button class="cancel-button" id="cancel-settings" type="button">Cancel</button><button class="save-button" type="submit">Save &amp; scan</button></div>
+    </form></dialog>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>
